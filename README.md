@@ -1,14 +1,16 @@
-# TypeScript + Express REST API Mastery (3-Day Plan for Java/JavaScript Developers)
+# TypeScript + Express REST API Mastery (7-Day Professional Plan)
 
-This guide is for developers who already write Java or JavaScript and want to build **professional, interview-ready REST APIs** using **TypeScript + Express**.
+This guide is for Java/JavaScript developers who want to build **industry-standard REST APIs** in **TypeScript + Express**, prepare for interviews, and solve advanced coding challenges cleanly.
 
-You will learn:
-- industry-standard TypeScript patterns for backend systems
-- clean project structure and naming conventions
-- production-minded REST API implementation
-- advanced coding-challenge style problem solving in TypeScript
+## Objective
 
-## Run TypeScript examples
+By Day 7, you should be able to:
+- design production-minded TypeScript + Express APIs
+- apply strict typing across layers (routes, controllers, services, repositories, DTOs, middleware, errors)
+- follow professional naming conventions and architecture standards
+- solve interview-level TypeScript problems with readable and optimized solutions
+
+## Run examples
 
 ```bash
 npx ts-node your-file.ts
@@ -22,11 +24,14 @@ npx tsc your-file.ts && node your-file.js
 
 ---
 
-## Day 1 - Core TypeScript for backend engineering
+## Day 1 - TypeScript backend foundations
 
-### 1) Turn on strict mode thinking
+Focus:
+- strict compiler setup
+- core types and null safety
+- type inference vs explicit annotations
 
-Use strict TypeScript settings from day one:
+Recommended `tsconfig` baseline:
 
 ```json
 {
@@ -36,12 +41,31 @@ Use strict TypeScript settings from day one:
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
   }
 }
 ```
 
-### 2) Model contracts with interfaces, types, DTOs
+Example:
+
+```ts
+function calculateDiscount(price: number, percentage?: number): number {
+  if (percentage === undefined) {
+    return price;
+  }
+  return price - (price * percentage) / 100;
+}
+```
+
+---
+
+## Day 2 - Domain modeling, DTOs, and utility types
+
+Focus:
+- entity models vs DTOs
+- request/response contracts
+- `Partial`, `Pick`, `Omit`, `Readonly`
 
 ```ts
 export interface Customer {
@@ -58,32 +82,14 @@ export type CreateCustomerRequestDto = {
   email: string;
 };
 
-export type CustomerResponseDto = {
-  id: string;
-  fullName: string;
-  age: number;
-  email: string;
-};
-```
-
-### 3) Use utility types and generics correctly
-
-```ts
-type UpdateCustomerRequestDto = Partial<CreateCustomerRequestDto>;
-type CustomerListItemDto = Pick<CustomerResponseDto, "id" | "fullName" | "age">;
-
-type ApiSuccess<T> = { success: true; data: T };
-type ApiFailure = { success: false; error: { code: string; message: string } };
-type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-
-function ok<T>(data: T): ApiSuccess<T> {
-  return { success: true, data };
-}
+export type CustomerResponseDto = Pick<Customer, "id" | "fullName" | "age" | "email">;
+export type UpdateCustomerRequestDto = Partial<Omit<CreateCustomerRequestDto, "email">>;
+export type ImmutableCustomer = Readonly<Customer>;
 ```
 
 ---
 
-## Day 2 - Build REST APIs with industry naming and layering
+## Day 3 - Express architecture and naming conventions
 
 ### Recommended project structure
 
@@ -102,32 +108,37 @@ src/
   common/
     errors/
       app-error.ts
-      not-found-error.ts
       validation-error.ts
+      not-found-error.ts
     middleware/
       error-handler.middleware.ts
-      request-id.middleware.ts
-    types/
-      express.d.ts
+      request-context.middleware.ts
 ```
 
-### Naming conventions (professional baseline)
+### Naming conventions (industry baseline)
 
-| Layer | Naming convention | Example |
+| Area | Convention | Example |
 |---|---|---|
-| Route path | plural resources, lowercase kebab, versioned | `/api/v1/customers` |
+| Route path | plural, lowercase, versioned | `/api/v1/customers` |
 | Route file | `<resource>.routes.ts` | `customers.routes.ts` |
-| Controller | singular resource + `Controller` | `CustomerController` |
-| Service | singular resource + `Service` | `CustomerService` |
-| Repository | singular resource + `Repository` | `CustomerRepository` |
-| DTO type | action + resource + `RequestDto`/`ResponseDto` | `CreateCustomerRequestDto` |
-| Validator | `<resource>.validators.ts` or schema name + `Schema` | `createCustomerSchema` |
-| Error classes | domain meaning + `Error` | `ValidationError`, `NotFoundError` |
+| Controller class | singular + `Controller` | `CustomerController` |
+| Service class | singular + `Service` | `CustomerService` |
+| Repository class | singular + `Repository` | `CustomerRepository` |
+| DTO types | `ActionResourceRequestDto` / `ActionResourceResponseDto` | `CreateCustomerRequestDto` |
+| Validator schema | `<action><resource>Schema` | `createCustomerSchema` |
+| Error class | business meaning + `Error` | `ConflictError` |
 
-### Controller + service + repository example
+---
+
+## Day 4 - Professional REST endpoint implementation
+
+Focus:
+- typed request/response signatures
+- controller-service-repository layering
+- consistent API response contract
 
 ```ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 
 type CreateCustomerRequestDto = {
   fullName: string;
@@ -142,22 +153,20 @@ type CustomerResponseDto = {
   email: string;
 };
 
+type ApiSuccess<T> = { success: true; data: T };
+
 class CustomerRepository {
   private readonly customers: CustomerResponseDto[] = [];
 
   async create(dto: CreateCustomerRequestDto): Promise<CustomerResponseDto> {
-    const newCustomer: CustomerResponseDto = {
+    const customer: CustomerResponseDto = {
       id: `cust_${this.customers.length + 1}`,
       fullName: dto.fullName,
       age: dto.age,
       email: dto.email
     };
-    this.customers.push(newCustomer);
-    return newCustomer;
-  }
-
-  async findAll(): Promise<CustomerResponseDto[]> {
-    return this.customers;
+    this.customers.push(customer);
+    return customer;
   }
 }
 
@@ -167,36 +176,19 @@ class CustomerService {
   async createCustomer(dto: CreateCustomerRequestDto): Promise<CustomerResponseDto> {
     return this.customerRepository.create(dto);
   }
-
-  async listCustomers(): Promise<CustomerResponseDto[]> {
-    return this.customerRepository.findAll();
-  }
 }
 
 class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
   create = async (
-    req: Request<{}, CustomerResponseDto, CreateCustomerRequestDto>,
-    res: Response<CustomerResponseDto>,
+    req: Request<{}, ApiSuccess<CustomerResponseDto>, CreateCustomerRequestDto>,
+    res: Response<ApiSuccess<CustomerResponseDto>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-      const created = await this.customerService.createCustomer(req.body);
-      res.status(201).json(created);
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  list = async (
-    _req: Request,
-    res: Response<CustomerResponseDto[]>,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const customers = await this.customerService.listCustomers();
-      res.status(200).json(customers);
+      const customer = await this.customerService.createCustomer(req.body);
+      res.status(201).json({ success: true, data: customer });
     } catch (error) {
       next(error);
     }
@@ -204,7 +196,14 @@ class CustomerController {
 }
 ```
 
-### Typed error handling middleware
+---
+
+## Day 5 - Validation, typed middleware, and error handling
+
+Focus:
+- DTO validation before service layer
+- request enrichment via middleware
+- centralized typed error responses
 
 ```ts
 import { NextFunction, Request, Response } from "express";
@@ -225,12 +224,24 @@ class ValidationError extends AppError {
   }
 }
 
-function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
+type AuthenticatedUser = { userId: string; roles: string[] };
+type AuthenticatedRequest = Request & { user?: AuthenticatedUser };
+
+function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+  const token = req.header("authorization");
+  if (!token) {
+    res.status(401).json({
+      success: false,
+      error: { code: "UNAUTHORIZED", message: "Missing authorization token" }
+    });
+    return;
+  }
+
+  req.user = { userId: "u_101", roles: ["customer:read", "customer:write"] };
+  next();
+}
+
+function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       success: false,
@@ -248,41 +259,13 @@ function errorHandler(
 
 ---
 
-## Day 3 - Interview-level backend TypeScript + coding challenge
+## Day 6 - Interview-level TypeScript coding challenges
 
-### 1) Middleware typing for authenticated requests
+### Challenge 1 (required): sort customers by age, then name
 
-```ts
-import { NextFunction, Request, Response } from "express";
-
-type AuthenticatedUser = {
-  userId: string;
-  roles: string[];
-};
-
-type AuthenticatedRequest = Request & {
-  user?: AuthenticatedUser;
-};
-
-function requireAuth(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-): void {
-  const authHeader = req.header("authorization");
-  if (!authHeader) {
-    res.status(401).json({ success: false, error: { code: "UNAUTHORIZED", message: "Missing token" } });
-    return;
-  }
-
-  req.user = { userId: "u_123", roles: ["customer:read"] };
-  next();
-}
-```
-
-### 2) Advanced coding challenge example (sorting customers)
-
-**Problem:** sort customers by age ascending; if age is equal, sort by name alphabetically.
+Problem:
+- sort by age ascending
+- if age is same, sort by name alphabetically
 
 ```ts
 type Customer = {
@@ -299,36 +282,75 @@ function sortCustomers(customers: Customer[]): Customer[] {
     return left.name.localeCompare(right.name);
   });
 }
-
-const customers: Customer[] = [
-  { id: "c3", name: "Rahul", age: 30 },
-  { id: "c1", name: "Anita", age: 25 },
-  { id: "c2", name: "Zara", age: 25 },
-  { id: "c4", name: "Brian", age: 30 }
-];
-
-console.log(sortCustomers(customers));
 ```
 
-Why this is interview-ready:
-- no mutation of original input (`[...customers]`)
-- clear comparator with deterministic tie-breaker
-- uses `localeCompare` for correct alphabetical ordering
+Why strong:
+- does not mutate input
+- deterministic tie-breaker
+- readable comparator
 
-### 3) What interviewers expect for TypeScript + Express roles
+### Challenge 2: group customers by age range
 
-1. Strict typing end-to-end (request, response, DTO, service returns, repository contracts).
-2. Clear architecture boundaries (controller vs service vs repository responsibilities).
-3. Consistent naming and error strategy (typed domain errors + central error middleware).
-4. Practical problem solving with clean, readable, testable TypeScript.
+```ts
+type AgeBand = "18-25" | "26-40" | "41+";
+type GroupedCustomers = Record<AgeBand, Customer[]>;
+
+function getAgeBand(age: number): AgeBand {
+  if (age <= 25) return "18-25";
+  if (age <= 40) return "26-40";
+  return "41+";
+}
+
+function groupCustomersByAgeBand(customers: Customer[]): GroupedCustomers {
+  const initial: GroupedCustomers = { "18-25": [], "26-40": [], "41+": [] };
+  return customers.reduce((acc, customer) => {
+    acc[getAgeBand(customer.age)].push(customer);
+    return acc;
+  }, initial);
+}
+```
+
+### Challenge 3: top-k oldest customers
+
+```ts
+function topKOldest(customers: Customer[], k: number): Customer[] {
+  if (k <= 0) return [];
+  return [...customers]
+    .sort((a, b) => b.age - a.age || a.name.localeCompare(b.name))
+    .slice(0, k);
+}
+```
 
 ---
 
-## Professional implementation checklist
+## Day 7 - Complete objective: production readiness and interview packaging
 
-- Use `strict` TypeScript settings and avoid `any`.
-- Validate input DTOs (Zod/Joi/class-validator) before service layer.
-- Keep business logic in services, not controllers.
-- Keep data access isolated in repositories.
-- Use versioned REST routes (`/api/v1/...`).
-- Return consistent API error shape across all endpoints.
+### Production checklist
+
+- Use strict TypeScript and avoid `any`.
+- Validate input DTOs (Zod/Joi/class-validator) before controllers/services.
+- Keep controllers thin (transport only), services for business rules, repositories for persistence.
+- Keep route names resource-based and versioned.
+- Define consistent API success/error payload format.
+- Implement centralized error middleware and business-specific error classes.
+- Use request-scoped IDs and structured logs for observability.
+
+### Interview checklist
+
+1. Explain architecture choices with trade-offs.
+2. Demonstrate typed request/response DTOs end-to-end.
+3. Show validation + error strategy with clean status codes.
+4. Solve coding challenges with clarity first, then optimization.
+5. Discuss maintainability: naming, modularity, and testability.
+
+### Final practice task
+
+Build a `customers` module with:
+- `POST /api/v1/customers`
+- `GET /api/v1/customers`
+- `PATCH /api/v1/customers/:customerId`
+- validation schemas and typed DTOs
+- service + repository layers
+- centralized typed errors
+
+If you can implement this cleanly and explain every layer, you are ready for professional TypeScript + Express API interviews.
