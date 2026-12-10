@@ -1,6 +1,10 @@
 # 7-Day TypeScript Learning Guide to Read, Understand, and Write TypeScript
 
-This guide is for JavaScript developers who want to learn TypeScript in a practical and interview-ready way.
+This guide supports both:
+- complete beginners (no JavaScript background)
+- developers who already know JavaScript and want to move to TypeScript
+
+It is practical, simple, and interview-ready.
 
 Each day includes:
 - concept explanation
@@ -18,6 +22,110 @@ or:
 ```bash
 npx tsc your-file.ts && node your-file.js
 ```
+
+---
+
+## Start here if you do not know JavaScript yet
+
+Before Day 1, learn these JavaScript basics first. Each one maps directly to a TypeScript concept.
+
+### 1) Variables
+
+```js
+let age = 25;
+const fullName = "Anita";
+```
+
+TypeScript mapping:
+
+```ts
+let age: number = 25;
+const fullName: string = "Anita";
+```
+
+### 2) Functions
+
+```js
+function add(a, b) {
+  return a + b;
+}
+```
+
+TypeScript mapping:
+
+```ts
+function add(a: number, b: number): number {
+  return a + b;
+}
+```
+
+### 3) Objects and arrays
+
+```js
+const user = { id: "u1", name: "Rahul" };
+const scores = [10, 20, 30];
+```
+
+TypeScript mapping:
+
+```ts
+interface User {
+  id: string;
+  name: string;
+}
+
+const user: User = { id: "u1", name: "Rahul" };
+const scores: number[] = [10, 20, 30];
+```
+
+### 4) Loops and conditions
+
+```js
+for (const score of scores) {
+  if (score > 15) {
+    console.log(score);
+  }
+}
+```
+
+TypeScript mapping:
+
+```ts
+for (const score of scores) {
+  if (score > 15) {
+    console.log(score);
+  }
+}
+```
+
+### 5) Async basics (`Promise`, `async/await`)
+
+```js
+async function getMessage() {
+  return "hello";
+}
+```
+
+TypeScript mapping:
+
+```ts
+async function getMessage(): Promise<string> {
+  return "hello";
+}
+```
+
+### JavaScript prerequisite to TypeScript concept map
+
+| JavaScript prerequisite | TypeScript concept you will use |
+|---|---|
+| Variables (`let`, `const`) | Primitive types (`string`, `number`, `boolean`) |
+| Functions | Parameter and return types |
+| Objects | Interfaces and type aliases |
+| `if`, `typeof`, property checks | Type narrowing |
+| Reusable helper functions | Generics (`<T>`) |
+| `Promise`, `async/await` | Typed async functions (`Promise<T>`) |
+
+If you are completely new, finish this section first, then continue with the 7-day guide.
 
 ---
 
