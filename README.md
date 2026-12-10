@@ -543,6 +543,117 @@ npm run build && npm run start
 
 ---
 
+## Mini hands-on project: Customer Score Tracker (complete solution)
+
+### Problem statement
+
+Build a small TypeScript CLI app that:
+- stores customers with age and purchase amount
+- calculates a score for each customer
+- sorts customers by score (highest first)
+- if scores are equal, sorts by name (A to Z)
+
+This project gives you practical practice with types, interfaces, functions, arrays, sorting, and clean file structure.
+
+### Expected features
+
+1. Typed customer model.
+2. Typed scoring function.
+3. Sorted leaderboard output.
+4. Simple terminal output with clear results.
+
+### Step-by-step implementation
+
+1. Create files:
+   - `src\models.ts`
+   - `src\score.ts`
+   - `src\index.ts`
+2. Define `Customer` and `ScoredCustomer` types in `models.ts`.
+3. Implement score logic and sorting in `score.ts`.
+4. Add sample data + output formatting in `index.ts`.
+5. Run with `npx ts-node src\index.ts`.
+
+### Complete solution code snippets
+
+`src\models.ts`
+
+```ts
+export interface Customer {
+  id: string;
+  name: string;
+  age: number;
+  purchaseAmount: number;
+}
+
+export interface ScoredCustomer extends Customer {
+  score: number;
+}
+```
+
+`src\score.ts`
+
+```ts
+import { Customer, ScoredCustomer } from "./models";
+
+export function calculateCustomerScore(customer: Customer): number {
+  const ageScore = customer.age >= 30 ? 20 : 10;
+  const purchaseScore = Math.floor(customer.purchaseAmount / 100);
+  return ageScore + purchaseScore;
+}
+
+export function buildLeaderboard(customers: Customer[]): ScoredCustomer[] {
+  return customers
+    .map((customer) => ({
+      ...customer,
+      score: calculateCustomerScore(customer)
+    }))
+    .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
+}
+```
+
+`src\index.ts`
+
+```ts
+import { Customer } from "./models";
+import { buildLeaderboard } from "./score";
+
+const customers: Customer[] = [
+  { id: "c1", name: "Nora", age: 29, purchaseAmount: 450 },
+  { id: "c2", name: "Anita", age: 35, purchaseAmount: 300 },
+  { id: "c3", name: "Brian", age: 35, purchaseAmount: 300 }
+];
+
+const leaderboard = buildLeaderboard(customers);
+
+for (const [index, customer] of leaderboard.entries()) {
+  console.log(
+    `${index + 1}. ${customer.name} | age=${customer.age} | purchase=${customer.purchaseAmount} | score=${customer.score}`
+  );
+}
+```
+
+### Sample input/output
+
+Sample input:
+
+```ts
+[
+  { id: "c1", name: "Nora", age: 29, purchaseAmount: 450 },
+  { id: "c2", name: "Anita", age: 35, purchaseAmount: 300 },
+  { id: "c3", name: "Brian", age: 35, purchaseAmount: 300 }
+]
+```
+
+Sample output:
+
+```text
+1. Anita | age=35 | purchase=300 | score=23
+2. Brian | age=35 | purchase=300 | score=23
+3. Nora | age=29 | purchase=450 | score=14
+```
+
+---
+
 ## Final note
 
 After Day 7, build one small TypeScript project (for example: user manager, inventory tool, or simple API client) and apply all concepts from this guide in one codebase.
