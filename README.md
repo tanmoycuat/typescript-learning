@@ -398,6 +398,151 @@ Implement and test `sortCustomers` with at least three test cases:
 
 ---
 
+## How to start in VS Code
+
+### Prerequisites
+
+- Install Node.js LTS (includes npm).
+- Confirm versions:
+
+```bash
+node -v
+npm -v
+```
+
+### Recommended VS Code extensions
+
+- TypeScript and JavaScript Language Features (built in)
+- ESLint
+- Prettier - Code formatter
+- Error Lens (optional, for faster error visibility)
+
+### Project setup commands
+
+```bash
+mkdir ts-learning-app
+cd ts-learning-app
+npm init -y
+npm install --save-dev typescript ts-node @types/node nodemon
+npx tsc --init
+```
+
+### Run files, watch mode, and debug basics
+
+Run one TypeScript file:
+
+```bash
+npx ts-node src\index.ts
+```
+
+Compile and run JavaScript output:
+
+```bash
+npx tsc
+node dist\index.js
+```
+
+Watch mode while coding:
+
+```bash
+npx tsc --watch
+```
+
+VS Code debug basics:
+1. Open **Run and Debug**.
+2. Create a `launch.json` with **Node.js** configuration.
+3. Set breakpoints in `.ts` files.
+4. Start debugger (F5) and inspect variables/call stack.
+
+---
+
+## How to package
+
+### Build output with `tsc`
+
+Use `tsconfig.json` output settings:
+
+```json
+{
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist"
+  }
+}
+```
+
+Build command:
+
+```bash
+npx tsc
+```
+
+### Suggested `package.json` scripts
+
+```json
+{
+  "scripts": {
+    "dev": "nodemon --watch src --ext ts --exec ts-node src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  }
+}
+```
+
+### Packaging basics for Node + TypeScript
+
+- Put source code in `src/`.
+- Generate runtime files in `dist/` using `npm run build`.
+- Keep only production dependencies in runtime install:
+
+```bash
+npm ci --omit=dev
+```
+
+Typical production flow:
+1. Install dependencies.
+2. Run `npm run build`.
+3. Start with `npm run start`.
+
+---
+
+## How to deploy
+
+### Practical deployment flow (Node/Express + TypeScript)
+
+1. Set production environment variables.
+2. Install dependencies.
+3. Build TypeScript to `dist/`.
+4. Start application from `dist/`.
+5. Verify health endpoint and logs.
+
+### Environment variables + production start
+
+Example environment variables:
+
+```bash
+NODE_ENV=production
+PORT=3000
+DATABASE_URL=your_database_url
+```
+
+Production start command:
+
+```bash
+npm run build && npm run start
+```
+
+### Minimal deployment checklist
+
+- Build succeeds (`npm run build`)
+- App starts (`npm run start`)
+- Health check responds (`GET /health`)
+- Logs show startup + request/error visibility
+- Secrets come from environment variables, not hardcoded values
+
+---
+
 ## Final note
 
 After Day 7, build one small TypeScript project (for example: user manager, inventory tool, or simple API client) and apply all concepts from this guide in one codebase.
