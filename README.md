@@ -133,8 +133,8 @@ If you are completely new, finish this section first, then continue with the 7-d
 
 ### Concept
 
-TypeScript adds static types to JavaScript.  
-You can write types explicitly, and TypeScript can also infer many types for you.
+Write explicit types for function inputs/outputs, and let TypeScript infer simple values when the intent is obvious.  
+Start by typing variables, function parameters, and return values.
 
 ### Small examples
 
@@ -162,8 +162,8 @@ Create a `createUser` function with typed parameters (`name`, `age`) and a typed
 
 ### Concept
 
-Use `interface` or `type` to define object shapes.  
-Optional properties (`?`) help when some fields may be missing.
+Define object shapes with `interface` or `type`, then enforce that shape when creating data.  
+Use optional properties (`?`) only for fields that are truly optional.
 
 ### Small examples
 
@@ -198,8 +198,8 @@ Define an `Order` interface with required fields (`id`, `amount`) and one option
 
 ### Concept
 
-Union types let a variable hold more than one type.  
-Narrowing is how you safely handle each type using checks like `typeof` or `in`.
+Use union types when input can come in multiple forms.  
+Narrow with checks like `typeof` or `in` before accessing type-specific properties.
 
 ### Small examples
 
@@ -233,8 +233,8 @@ Create a function that accepts `string | string[]` and always returns a single c
 
 ### Concept
 
-Generics help you write reusable, type-safe functions and data structures.  
-Utility types like `Partial`, `Pick`, and `Readonly` help you transform types quickly.
+Write generic helpers when the same logic must work across many types.  
+Use utility types (`Partial`, `Pick`, `Readonly`) to create safe variations of existing models.
 
 ### Small examples
 
@@ -270,8 +270,8 @@ Write a generic function `wrapInArray<T>(value: T): T[]` and test it with both n
 
 ### Concept
 
-Use `Promise<T>` to type async functions.  
-When consuming APIs, keep response types explicit and validate unknown data when possible.
+Type every async function as `Promise<T>` so callers know exactly what they receive.  
+For API responses, define DTO types and validate unknown data before using it.
 
 ### Small examples
 
@@ -313,8 +313,8 @@ Create an async function `fetchUsers(): Promise<User[]>` with a typed `User` int
 
 ### Concept
 
-Clean TypeScript code is easy to read, test, and maintain.  
-Use clear names, small functions, and consistent file/type naming.
+Keep functions short, names specific, and file/type naming consistent.  
+Optimize for readability first so testing and maintenance stay simple.
 
 ### Small examples
 
@@ -354,8 +354,8 @@ Refactor one old JavaScript function to TypeScript with better names and explici
 
 ### Concept
 
-Interview tasks usually test correctness, clean logic, and edge-case handling.  
-Write code that is clear first, then optimize if needed.
+In coding rounds, first produce correct and readable logic, then improve performance if needed.  
+Always handle edge cases explicitly so your solution is predictable.
 
 ### Small examples
 
