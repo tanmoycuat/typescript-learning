@@ -1,16 +1,13 @@
-# TypeScript + Express REST API Mastery (7-Day Professional Plan)
+# 7-Day TypeScript Learning Guide to Read, Understand, and Write TypeScript
 
-This guide is for Java/JavaScript developers who want to build **industry-standard REST APIs** in **TypeScript + Express**, prepare for interviews, and solve advanced coding challenges cleanly.
+This guide is for JavaScript developers who want to learn TypeScript in a practical and interview-ready way.
 
-## Objective
+Each day includes:
+- concept explanation
+- small code examples
+- one practice task
 
-By Day 7, you should be able to:
-- design production-minded TypeScript + Express APIs
-- apply strict typing across layers (routes, controllers, services, repositories, DTOs, middleware, errors)
-- follow professional naming conventions and architecture standards
-- solve interview-level TypeScript problems with readable and optimized solutions
-
-## Run examples
+Run examples with:
 
 ```bash
 npx ts-node your-file.ts
@@ -24,248 +21,237 @@ npx tsc your-file.ts && node your-file.js
 
 ---
 
-## Day 1 - TypeScript backend foundations
+## Day 1 - TypeScript basics: types, annotations, and inference
 
-Focus:
-- strict compiler setup
-- core types and null safety
-- type inference vs explicit annotations
+### Concept
 
-Recommended `tsconfig` baseline:
+TypeScript adds static types to JavaScript.  
+You can write types explicitly, and TypeScript can also infer many types for you.
 
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "CommonJS",
-    "strict": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true
-  }
-}
-```
-
-Example:
+### Small examples
 
 ```ts
-function calculateDiscount(price: number, percentage?: number): number {
-  if (percentage === undefined) {
-    return price;
-  }
-  return price - (price * percentage) / 100;
+let age = 25; // inferred as number
+const name: string = "Anita";
+
+function add(a: number, b: number): number {
+  return a + b;
 }
 ```
+
+```ts
+const isActive: boolean = true;
+const tags: string[] = ["ts", "js"];
+```
+
+### Practice task
+
+Create a `createUser` function with typed parameters (`name`, `age`) and a typed return object.
 
 ---
 
-## Day 2 - Domain modeling, DTOs, and utility types
+## Day 2 - Object types, interfaces, and optional properties
 
-Focus:
-- entity models vs DTOs
-- request/response contracts
-- `Partial`, `Pick`, `Omit`, `Readonly`
+### Concept
+
+Use `interface` or `type` to define object shapes.  
+Optional properties (`?`) help when some fields may be missing.
+
+### Small examples
 
 ```ts
-export interface Customer {
+interface User {
   id: string;
   fullName: string;
-  age: number;
-  email: string;
-  createdAt: Date;
+  email?: string;
 }
 
-export type CreateCustomerRequestDto = {
-  fullName: string;
-  age: number;
-  email: string;
+const user: User = {
+  id: "u1",
+  fullName: "Rahul Das"
 };
-
-export type CustomerResponseDto = Pick<Customer, "id" | "fullName" | "age" | "email">;
-export type UpdateCustomerRequestDto = Partial<Omit<CreateCustomerRequestDto, "email">>;
-export type ImmutableCustomer = Readonly<Customer>;
 ```
-
----
-
-## Day 3 - Express architecture and naming conventions
-
-### Recommended project structure
-
-```text
-src/
-  app.ts
-  server.ts
-  modules/
-    customers/
-      customers.routes.ts
-      customers.controller.ts
-      customers.service.ts
-      customers.repository.ts
-      customers.types.ts
-      customers.validators.ts
-  common/
-    errors/
-      app-error.ts
-      validation-error.ts
-      not-found-error.ts
-    middleware/
-      error-handler.middleware.ts
-      request-context.middleware.ts
-```
-
-### Naming conventions (industry baseline)
-
-| Area | Convention | Example |
-|---|---|---|
-| Route path | plural, lowercase, versioned | `/api/v1/customers` |
-| Route file | `<resource>.routes.ts` | `customers.routes.ts` |
-| Controller class | singular + `Controller` | `CustomerController` |
-| Service class | singular + `Service` | `CustomerService` |
-| Repository class | singular + `Repository` | `CustomerRepository` |
-| DTO types | `ActionResourceRequestDto` / `ActionResourceResponseDto` | `CreateCustomerRequestDto` |
-| Validator schema | `<action><resource>Schema` | `createCustomerSchema` |
-| Error class | business meaning + `Error` | `ConflictError` |
-
----
-
-## Day 4 - Professional REST endpoint implementation
-
-Focus:
-- typed request/response signatures
-- controller-service-repository layering
-- consistent API response contract
 
 ```ts
-import { NextFunction, Request, Response } from "express";
-
-type CreateCustomerRequestDto = {
-  fullName: string;
-  age: number;
-  email: string;
+type Product = {
+  sku: string;
+  title: string;
+  price: number;
 };
+```
 
-type CustomerResponseDto = {
+### Practice task
+
+Define an `Order` interface with required fields (`id`, `amount`) and one optional field (`couponCode`).
+
+---
+
+## Day 3 - Union types and narrowing
+
+### Concept
+
+Union types let a variable hold more than one type.  
+Narrowing is how you safely handle each type using checks like `typeof` or `in`.
+
+### Small examples
+
+```ts
+function printId(id: string | number): string {
+  if (typeof id === "number") {
+    return `#${id}`;
+  }
+  return id.toUpperCase();
+}
+```
+
+```ts
+type Success = { ok: true; data: string };
+type Failure = { ok: false; error: string };
+type Result = Success | Failure;
+
+function handleResult(result: Result): string {
+  if (result.ok) return result.data;
+  return result.error;
+}
+```
+
+### Practice task
+
+Create a function that accepts `string | string[]` and always returns a single comma-separated string.
+
+---
+
+## Day 4 - Generics and utility types
+
+### Concept
+
+Generics help you write reusable, type-safe functions and data structures.  
+Utility types like `Partial`, `Pick`, and `Readonly` help you transform types quickly.
+
+### Small examples
+
+```ts
+function firstItem<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const firstNumber = firstItem([10, 20, 30]);
+const firstName = firstItem(["Asha", "Nora"]);
+```
+
+```ts
+type Customer = {
   id: string;
-  fullName: string;
+  name: string;
   age: number;
   email: string;
 };
 
-type ApiSuccess<T> = { success: true; data: T };
-
-class CustomerRepository {
-  private readonly customers: CustomerResponseDto[] = [];
-
-  async create(dto: CreateCustomerRequestDto): Promise<CustomerResponseDto> {
-    const customer: CustomerResponseDto = {
-      id: `cust_${this.customers.length + 1}`,
-      fullName: dto.fullName,
-      age: dto.age,
-      email: dto.email
-    };
-    this.customers.push(customer);
-    return customer;
-  }
-}
-
-class CustomerService {
-  constructor(private readonly customerRepository: CustomerRepository) {}
-
-  async createCustomer(dto: CreateCustomerRequestDto): Promise<CustomerResponseDto> {
-    return this.customerRepository.create(dto);
-  }
-}
-
-class CustomerController {
-  constructor(private readonly customerService: CustomerService) {}
-
-  create = async (
-    req: Request<{}, ApiSuccess<CustomerResponseDto>, CreateCustomerRequestDto>,
-    res: Response<ApiSuccess<CustomerResponseDto>>,
-    next: NextFunction
-  ): Promise<void> => {
-    try {
-      const customer = await this.customerService.createCustomer(req.body);
-      res.status(201).json({ success: true, data: customer });
-    } catch (error) {
-      next(error);
-    }
-  };
-}
+type CustomerUpdate = Partial<Customer>;
+type CustomerPreview = Pick<Customer, "id" | "name">;
+type LockedCustomer = Readonly<Customer>;
 ```
+
+### Practice task
+
+Write a generic function `wrapInArray<T>(value: T): T[]` and test it with both numbers and objects.
 
 ---
 
-## Day 5 - Validation, typed middleware, and error handling
+## Day 5 - Async TypeScript and typed API responses
 
-Focus:
-- DTO validation before service layer
-- request enrichment via middleware
-- centralized typed error responses
+### Concept
+
+Use `Promise<T>` to type async functions.  
+When consuming APIs, keep response types explicit and validate unknown data when possible.
+
+### Small examples
 
 ```ts
-import { NextFunction, Request, Response } from "express";
+type PostDto = {
+  id: number;
+  title: string;
+  body: string;
+};
 
-class AppError extends Error {
-  constructor(
-    public readonly code: string,
-    public readonly statusCode: number,
-    message: string
-  ) {
-    super(message);
+async function fetchPost(postId: number): Promise<PostDto> {
+  const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${postId}`);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
   }
+  return (await response.json()) as PostDto;
 }
+```
 
-class ValidationError extends AppError {
+```ts
+function isPostDto(value: unknown): value is PostDto {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.id === "number" &&
+    typeof record.title === "string" &&
+    typeof record.body === "string"
+  );
+}
+```
+
+### Practice task
+
+Create an async function `fetchUsers(): Promise<User[]>` with a typed `User` interface and basic error handling.
+
+---
+
+## Day 6 - Clean coding style and naming conventions in TypeScript
+
+### Concept
+
+Clean TypeScript code is easy to read, test, and maintain.  
+Use clear names, small functions, and consistent file/type naming.
+
+### Small examples
+
+```ts
+// Good: clear names
+function calculateTotalPrice(unitPrice: number, quantity: number): number {
+  return unitPrice * quantity;
+}
+```
+
+```ts
+type CreateUserRequestDto = {
+  fullName: string;
+  age: number;
+};
+
+class ValidationError extends Error {
   constructor(message: string) {
-    super("VALIDATION_ERROR", 400, message);
+    super(message);
+    this.name = "ValidationError";
   }
-}
-
-type AuthenticatedUser = { userId: string; roles: string[] };
-type AuthenticatedRequest = Request & { user?: AuthenticatedUser };
-
-function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
-  const token = req.header("authorization");
-  if (!token) {
-    res.status(401).json({
-      success: false,
-      error: { code: "UNAUTHORIZED", message: "Missing authorization token" }
-    });
-    return;
-  }
-
-  req.user = { userId: "u_101", roles: ["customer:read", "customer:write"] };
-  next();
-}
-
-function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      success: false,
-      error: { code: err.code, message: err.message }
-    });
-    return;
-  }
-
-  res.status(500).json({
-    success: false,
-    error: { code: "INTERNAL_SERVER_ERROR", message: "Unexpected server error" }
-  });
 }
 ```
 
+Simple naming guidance:
+- files: `users.service.ts`, `users.repository.ts`, `users.types.ts`
+- DTOs: `CreateUserRequestDto`, `UserResponseDto`
+- errors: `ValidationError`, `NotFoundError`
+
+### Practice task
+
+Refactor one old JavaScript function to TypeScript with better names and explicit return types.
+
 ---
 
-## Day 6 - Interview-level TypeScript coding challenges
+## Day 7 - Advanced practice and interview coding challenge
 
-### Challenge 1 (required): sort customers by age, then name
+### Concept
 
-Problem:
-- sort by age ascending
-- if age is same, sort by name alphabetically
+Interview tasks usually test correctness, clean logic, and edge-case handling.  
+Write code that is clear first, then optimize if needed.
+
+### Small examples
+
+Required challenge: sort customers by age ascending, then by name alphabetically.
 
 ```ts
 type Customer = {
@@ -284,33 +270,7 @@ function sortCustomers(customers: Customer[]): Customer[] {
 }
 ```
 
-Why strong:
-- does not mutate input
-- deterministic tie-breaker
-- readable comparator
-
-### Challenge 2: group customers by age range
-
-```ts
-type AgeBand = "18-25" | "26-40" | "41+";
-type GroupedCustomers = Record<AgeBand, Customer[]>;
-
-function getAgeBand(age: number): AgeBand {
-  if (age <= 25) return "18-25";
-  if (age <= 40) return "26-40";
-  return "41+";
-}
-
-function groupCustomersByAgeBand(customers: Customer[]): GroupedCustomers {
-  const initial: GroupedCustomers = { "18-25": [], "26-40": [], "41+": [] };
-  return customers.reduce((acc, customer) => {
-    acc[getAgeBand(customer.age)].push(customer);
-    return acc;
-  }, initial);
-}
-```
-
-### Challenge 3: top-k oldest customers
+Additional challenge example:
 
 ```ts
 function topKOldest(customers: Customer[], k: number): Customer[] {
@@ -321,36 +281,15 @@ function topKOldest(customers: Customer[], k: number): Customer[] {
 }
 ```
 
+### Practice task
+
+Implement and test `sortCustomers` with at least three test cases:
+1. different ages
+2. same age with different names
+3. empty array
+
 ---
 
-## Day 7 - Complete objective: production readiness and interview packaging
+## Final note
 
-### Production checklist
-
-- Use strict TypeScript and avoid `any`.
-- Validate input DTOs (Zod/Joi/class-validator) before controllers/services.
-- Keep controllers thin (transport only), services for business rules, repositories for persistence.
-- Keep route names resource-based and versioned.
-- Define consistent API success/error payload format.
-- Implement centralized error middleware and business-specific error classes.
-- Use request-scoped IDs and structured logs for observability.
-
-### Interview checklist
-
-1. Explain architecture choices with trade-offs.
-2. Demonstrate typed request/response DTOs end-to-end.
-3. Show validation + error strategy with clean status codes.
-4. Solve coding challenges with clarity first, then optimization.
-5. Discuss maintainability: naming, modularity, and testability.
-
-### Final practice task
-
-Build a `customers` module with:
-- `POST /api/v1/customers`
-- `GET /api/v1/customers`
-- `PATCH /api/v1/customers/:customerId`
-- validation schemas and typed DTOs
-- service + repository layers
-- centralized typed errors
-
-If you can implement this cleanly and explain every layer, you are ready for professional TypeScript + Express API interviews.
+After Day 7, build one small TypeScript project (for example: user manager, inventory tool, or simple API client) and apply all concepts from this guide in one codebase.
