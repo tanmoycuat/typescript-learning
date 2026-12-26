@@ -8,5 +8,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["practice-step-by-step/**/*.ts"]
+  "include": ["practice-step-by-step/**/*.ts", "interview-samples/**/*.ts"]
 }

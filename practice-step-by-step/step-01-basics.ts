@@ -27,3 +27,34 @@ Tanmoy 21 true
 Hi, I am Tanmoy and I am 21 years old.
 { id: 'u1', name: 'Tanmoy', age: 21 }
 */
+
+
+interface User {
+  id: string;
+  name: string;
+  age: number;
+}
+
+const user: User = { id: "u1", name: "Rahul", age: 25 };
+const scores: number[] = [10, 20, 30];
+
+
+console.log(user);
+console.log(scores);
+
+
+for (const score of scores) {
+  console.log(score);
+}
+
+for (const score of scores) {
+  if (score > 15) {
+    console.log(score);
+  }
+}
+
+
+
+async function getMessage(): Promise<string> {
+  return "hello";
+}

@@ -24,6 +24,7 @@ npx tsc your-file.ts && node your-file.js
 ```
 
 For a dedicated starter workspace, use `practice-step-by-step\` in this repo.
+For interview-focused mini programs, use `interview-samples\` in this repo.
 
 ---
 

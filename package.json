@@ -5,7 +5,10 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "step-01": "ts-node practice-step-by-step/step-01-basics.ts"
+    "step-01": "ts-node practice-step-by-step/step-01-basics.ts",
+    "interview:read-write": "ts-node interview-samples/01-read-write.ts",
+    "interview:llm": "ts-node interview-samples/02-call-llm.ts",
+    "interview:mcp": "ts-node interview-samples/03-connect-public-mcp.ts"
   },
   "devDependencies": {
     "@types/node": "^20.11.30",
