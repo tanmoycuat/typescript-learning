@@ -1,0 +1,15 @@
+{
+  "name": "typescript-learning",
+  "version": "1.0.0",
+  "description": "Step-by-step TypeScript practice",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "step-01": "ts-node practice-step-by-step/step-01-basics.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

@@ -23,6 +23,8 @@ or:
 npx tsc your-file.ts && node your-file.js
 ```
 
+For a dedicated starter workspace, use `practice-step-by-step\` in this repo.
+
 ---
 
 ## Start here if you do not know JavaScript yet
